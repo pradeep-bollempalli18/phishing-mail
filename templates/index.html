@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI — Phishing Email Detector</title>
+    <meta name="description" content="AI-powered phishing email detection tool. Analyze emails for phishing indicators, suspicious URLs, and threat scores in real-time.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="cyber-bg">
+        <div class="grid-overlay"></div>
+        <div class="floating-particles" id="particles"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+                <div class="brand-icon">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <span class="brand-text">PhishGuard<span class="brand-ai">AI</span></span>
+            </a>
+            <div class="navbar-status d-none d-md-flex align-items-center gap-2">
+                <span class="status-dot"></span>
+                <span class="status-text">System Active</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="hero">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h1 class="hero-title">
+                    <span class="title-line">AI-Powered</span>
+                    <span class="title-highlight">Phishing Detection</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Paste an email or upload a <code>.eml</code> file to analyze it for phishing indicators, 
+                    malicious URLs, and threat patterns using machine learning.
+                </p>
+            </div>
+
+            <!-- Input Section -->
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="input-card glass-card">
+                        <div class="card-header-custom">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-envelope-open-fill text-accent"></i>
+                                <span>Email Analysis</span>
+                            </div>
+                            <div class="input-toggle">
+                                <button class="toggle-btn active" id="btnText" onclick="toggleInput('text')">
+                                    <i class="bi bi-chat-text"></i> Paste Text
+                                </button>
+                                <button class="toggle-btn" id="btnFile" onclick="toggleInput('file')">
+                                    <i class="bi bi-file-earmark-arrow-up"></i> Upload .eml
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body-custom">
+                            <!-- Text Input -->
+                            <div id="textInputArea">
+                                <textarea class="cyber-textarea" id="emailText" rows="10"
+                                    placeholder="Paste the suspicious email content here...&#10;&#10;Example:&#10;From: support@bank-security.com&#10;Subject: URGENT: Your account has been compromised&#10;&#10;Dear Customer,&#10;We have detected unusual activity on your account. Please verify your identity immediately by clicking the link below:&#10;http://192.168.1.100/verify-account&#10;&#10;Failure to respond within 24 hours will result in account suspension."></textarea>
+                            </div>
+                            <!-- File Input -->
+                            <div id="fileInputArea" class="d-none">
+                                <div class="file-drop-zone" id="dropZone">
+                                    <i class="bi bi-cloud-arrow-up-fill file-icon"></i>
+                                    <p class="file-text">Drag & drop your <code>.eml</code> file here</p>
+                                    <p class="file-subtext">or click to browse</p>
+                                    <input type="file" id="emlFile" accept=".eml" class="file-input-hidden">
+                                    <div class="file-name d-none" id="fileName">
+                                        <i class="bi bi-file-earmark-check"></i>
+                                        <span id="fileNameText"></span>
+                                        <button class="btn-clear-file" onclick="clearFile(event)">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Analyze Button -->
+                            <button class="btn-analyze" id="analyzeBtn" onclick="analyzeEmail()">
+                                <span class="btn-content" id="btnContent">
+                                    <i class="bi bi-cpu-fill"></i>
+                                    Analyze Email
+                                </span>
+                                <span class="btn-loading d-none" id="btnLoading">
+                                    <div class="spinner-border spinner-border-sm" role="status"></div>
+                                    Analyzing...
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Processing Steps -->
+    <section class="d-none" id="processingSection">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="processing-card glass-card">
+                        <div class="processing-title">
+                            <i class="bi bi-gear-wide-connected spin-icon"></i>
+                            Analysis Pipeline
+                        </div>
+                        <div class="processing-steps">
+                            <div class="step" id="step1">
+                                <div class="step-icon"><i class="bi bi-envelope-paper"></i></div>
+                                <div class="step-info">
+                                    <span class="step-label">Parsing Email</span>
+                                    <span class="step-status">Waiting</span>
+                                </div>
+                            </div>
+                            <div class="step-connector"></div>
+                            <div class="step" id="step2">
+                                <div class="step-icon"><i class="bi bi-search"></i></div>
+                                <div class="step-info">
+                                    <span class="step-label">Extracting Observables</span>
+                                    <span class="step-status">Waiting</span>
+                                </div>
+                            </div>
+                            <div class="step-connector"></div>
+                            <div class="step" id="step3">
+                                <div class="step-icon"><i class="bi bi-bricks"></i></div>
+                                <div class="step-info">
+                                    <span class="step-label">Generating Features</span>
+                                    <span class="step-status">Waiting</span>
+                                </div>
+                            </div>
+                            <div class="step-connector"></div>
+                            <div class="step" id="step4">
+                                <div class="step-icon"><i class="bi bi-cpu"></i></div>
+                                <div class="step-info">
+                                    <span class="step-label">ML Prediction</span>
+                                    <span class="step-status">Waiting</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="d-none" id="resultsSection">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+
+                    <!-- Verdict Card -->
+                    <div class="verdict-card glass-card" id="verdictCard">
+                        <div class="verdict-header">
+                            <div class="verdict-icon-wrap" id="verdictIconWrap">
+                                <i class="bi" id="verdictIcon"></i>
+                            </div>
+                            <div>
+                                <h2 class="verdict-label" id="verdictLabel">—</h2>
+                                <p class="verdict-desc" id="verdictDesc"></p>
+                            </div>
+                        </div>
+                        <div class="risk-meter-container">
+                            <div class="risk-meter-header">
+                                <span>Risk Score</span>
+                                <span class="risk-score-value" id="riskScoreValue">0%</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-meter-fill" id="riskMeterFill" style="width: 0%"></div>
+                            </div>
+                            <div class="risk-meter-labels">
+                                <span>Safe</span>
+                                <span>Suspicious</span>
+                                <span>Phishing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+
+                        <!-- Email Info Card -->
+                        <div class="dash-card glass-card">
+                            <div class="dash-card-header">
+                                <i class="bi bi-person-badge-fill"></i>
+                                Email Information
+                            </div>
+                            <div class="dash-card-body">
+                                <div class="info-row">
+                                    <span class="info-label">Sender</span>
+                                    <span class="info-value" id="infoSender">—</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Subject</span>
+                                    <span class="info-value" id="infoSubject">—</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Preview</span>
+                                    <span class="info-value info-preview" id="infoPreview">—</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Observables Card -->
+                        <div class="dash-card glass-card">
+                            <div class="dash-card-header">
+                                <i class="bi bi-eye-fill"></i>
+                                Extracted Indicators
+                            </div>
+                            <div class="dash-card-body">
+                                <div class="indicator-group">
+                                    <div class="indicator-title">
+                                        <i class="bi bi-link-45deg"></i> URLs Found
+                                        <span class="indicator-badge" id="urlCountBadge">0</span>
+                                    </div>
+                                    <div class="indicator-list" id="urlList">
+                                        <span class="text-muted">None detected</span>
+                                    </div>
+                                </div>
+                                <div class="indicator-group">
+                                    <div class="indicator-title">
+                                        <i class="bi bi-globe2"></i> Domains
+                                        <span class="indicator-badge" id="domainCountBadge">0</span>
+                                    </div>
+                                    <div class="indicator-list" id="domainList">
+                                        <span class="text-muted">None detected</span>
+                                    </div>
+                                </div>
+                                <div class="indicator-group">
+                                    <div class="indicator-title">
+                                        <i class="bi bi-hdd-network"></i> IP Addresses
+                                        <span class="indicator-badge" id="ipCountBadge">0</span>
+                                    </div>
+                                    <div class="indicator-list" id="ipList">
+                                        <span class="text-muted">None detected</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature Analysis Card -->
+                        <div class="dash-card glass-card full-width">
+                            <div class="dash-card-header">
+                                <i class="bi bi-bar-chart-fill"></i>
+                                Why This Verdict? — Feature Analysis
+                            </div>
+                            <div class="dash-card-body">
+                                <div class="feature-grid" id="featureGrid">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Try Another Button -->
+                    <div class="text-center mt-4 mb-5">
+                        <button class="btn-try-again" onclick="resetAnalysis()">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Analyze Another Email
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Error Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="errorToast" class="toast toast-error" role="alert">
+            <div class="toast-header">
+                <i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>
+                <strong class="me-auto">Error</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="errorMessage">
+                An error occurred.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-custom">
+        <div class="container text-center">
+            <p class="mb-0">
+                <i class="bi bi-shield-lock-fill"></i>
+                PhishGuard AI &mdash; Powered by scikit-learn &amp; Flask
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
